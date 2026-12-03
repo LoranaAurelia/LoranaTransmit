@@ -1,0 +1,21 @@
+LoranaTransmit Java transport dependencies
+
+The following libraries are bundled as separate, replaceable Fabric nested JARs.
+Their upstream source archives are available at the URLs below. Fabric Loom
+adds loader metadata to the nested JARs. No upstream library code was changed.
+To replace a library, use its compatible version in fabric/build.gradle and
+rebuild the mod. The LGPL libraries may be modified and reverse engineered
+for debugging those modifications. They are supplied without warranty.
+
+Kwik, Agent15, Flupke and QPACK by Peter Doornbosch and contributors.
+LGPL version 3. See LGPL-3.txt and GPL-3.txt.
+https://repo.maven.apache.org/maven2/tech/kwik/kwik/0.12.4/kwik-0.12.4-sources.jar
+https://repo.maven.apache.org/maven2/tech/kwik/agent15/4.0/agent15-4.0-sources.jar
+https://repo.maven.apache.org/maven2/tech/kwik/flupke/0.9.6/flupke-0.9.6-sources.jar
+https://repo.maven.apache.org/maven2/tech/kwik/qpack/2.1/qpack-2.1-sources.jar
+
+HKDF by Patrick Favre-Bulle and contributors. Apache License 2.0.
+https://repo.maven.apache.org/maven2/at/favre/lib/hkdf/2.0.0/hkdf-2.0.0-sources.jar
+
+SipHash by Isaac Whitfield, repackaged by io7m. MIT license.
+https://repo.maven.apache.org/maven2/com/io7m/repackage/io/whitfin/io.whitfin.siphash/2.0.1/io.whitfin.siphash-2.0.1-sources.jar

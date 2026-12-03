@@ -1,0 +1,32 @@
+name = "LoranaTransmit_芝加哥"
+listen = "0.0.0.0:31042"
+max_players = 1002
+cert = "server.pem"
+key = "server.key"
+monitor_key = "REPLACE"
+
+# 每个中转使用独立随机口令，填入对应中转的 [exit].key。
+[access_log]
+enabled = true
+# 两个日志文件合计最多 16 MiB。配置热更新，最小 4096 字节。
+max_bytes = 16777216
+
+[node_keys]
+"LoranaTransmit_日本" = "REPLACE"
+# shanghai = "另一条独立随机口令"
+
+# 落地视角。发送为落地到所有中转，接收为所有中转到落地。
+[listen_budget]
+send_kbps = 90000
+receive_kbps = 90000
+peer_send_kbps = 0
+peer_receive_kbps = 0
+burst_kib = 512
+window_kib = 1024
+rate_guided = false
+
+[target]
+host = "mc.hypixel.net"
+port = 25565
+srv = false
+virtual_host = "mc.hypixel.net"

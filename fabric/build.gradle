@@ -1,0 +1,124 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.17.21'
+}
+group = 'local.loranatransmit'
+def mc = providers.gradleProperty('minecraftVersion').getOrElse('26.1')
+def targets = [
+    '26.1': [api: '0.145.1+26.1', loader: '0.19.5', menu: '18.0.2'],
+    '26.2': [api: '0.161.0+26.2', loader: '0.20.1', menu: '20.0.4'],
+    '26.3': [api: '0.167.0+26.3', loader: '0.19.5', menu: '21.0.2']
+]
+def target = targets[mc]
+if (target == null) throw new GradleException("Unsupported Minecraft version: ${mc}")
+version = '0.7.0'
+def flavor = providers.gradleProperty('relayCertificate').isPresent() ? 'paired-client' : 'public-client'
+layout.buildDirectory = layout.projectDirectory.dir("build/${flavor}/${mc}")
+repositories {
+    if (providers.gradleProperty('transportLibs').isPresent())
+        flatDir { dirs providers.gradleProperty('transportLibs').get() }
+    maven { url = 'https://maven.fabricmc.net/' }
+    maven { url = 'https://maven.terraformersmc.com/releases/'; content { includeGroup 'com.terraformersmc' } }
+    maven { url = 'https://repo.polyfrost.org/releases/'; content { includeGroupByRegex 'org[.]polyfrost.*' } }
+    mavenCentral()
+}
+def transport = [
+    'tech.kwik:kwik:0.12.4', 'tech.kwik:agent15:4.0', 'tech.kwik:flupke:0.9.6',
+    'tech.kwik:qpack:2.1', 'at.favre.lib:hkdf:2.0.0',
+    'com.io7m.repackage.io.whitfin:io.whitfin.siphash:2.0.1'
+]
+dependencies {
+    transport.each { coordinate ->
+        implementation(coordinate) { transitive = false }
+        include(coordinate) { transitive = false }
+    }
+    def menu = providers.gradleProperty('modMenuJar').isPresent()
+        ? files(providers.gradleProperty('modMenuJar').get())
+        : "com.terraformersmc:modmenu:${target.menu}"
+    // OneConfig is optional at runtime and never nested in the portable release.
+    if (providers.gradleProperty('oneConfigApi').isPresent()) {
+        compileOnly fileTree(providers.gradleProperty('oneConfigApi').get()) {
+            include 'hud-1.10.4.jar', 'config-1.10.4.jar', 'config-impl-1.10.4.jar', 'kotlin-stdlib-2.5.0.jar'
+        }
+    } else {
+        ['hud', 'config', 'config-impl'].each { module ->
+            compileOnly("org.polyfrost.oneconfig:${module}:1.10.4@jar") { transitive = false }
+        }
+        compileOnly('org.jetbrains.kotlin:kotlin-stdlib:2.5.0') { transitive = false }
+    }
+    compileOnly menu
+    testImplementation menu
+    minecraft "com.mojang:minecraft:${mc}"
+    implementation "net.fabricmc:fabric-loader:${target.loader}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${target.api}"
+}
+loom { clientOnlyMinecraftJar() }
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
+// Never inherit a deployment's trust anchor from older Gradle outputs.
+tasks.named('jar') {
+    if (flavor == 'public-client') exclude 'trust/**'
+    doLast {
+        new java.util.zip.ZipFile(archiveFile.get().asFile).withCloseable { zip ->
+            boolean paired = zip.getEntry('trust/relay-public.pem') != null
+            if (paired != (flavor == 'paired-client')) throw new GradleException('Unexpected client trust profile')
+        }
+    }
+}
+processResources {
+    inputs.property('pairedBuild', providers.gradleProperty('relayCertificate').isPresent())
+    def metadata = [modVersion: project.version.toString()]
+    inputs.properties(metadata)
+    filesMatching('fabric.mod.json') { expand(metadata) }
+    if (providers.gradleProperty('relayCertificate').isPresent()) {
+        def leaf = file(providers.gradleProperty('relayCertificate').get())
+        if (!leaf.isFile() || !(leaf.text.trim() ==~ /-----BEGIN CERTIFICATE-----[A-Za-z0-9+\/=\r\n]+-----END CERTIFICATE-----/))
+            throw new GradleException('relayCertificate must contain exactly one public PEM certificate')
+        from(leaf) { into 'trust'; rename { 'relay-public.pem' } }
+    }
+}
+
+tasks.register('checkMixins', JavaExec) {
+    dependsOn testClasses
+    def supplied = providers.gradleProperty('verifyJar')
+    if (!supplied.isPresent()) dependsOn jar
+    def artifact = supplied.isPresent() ? file(supplied.get()) : tasks.jar.archiveFile.get().asFile
+    // Exercise the nested release libraries through Fabric's loader. A direct
+    // test classpath copy could otherwise mask a missing nested dependency.
+    def externalNames = transport.collect { it.split(':')[1] + '-' + it.split(':')[2] + '.jar' }
+    classpath = files(artifact) + (sourceSets.test.runtimeClasspath - sourceSets.main.output)
+        .filter { !externalNames.contains(it.name) }
+    systemProperty 'loranatransmit.verifyJar', artifact.canonicalPath
+    mainClass = 'local.loranatransmit.LoranaTransmitCheckMixins'
+    systemProperty 'fabric.development', 'true'
+    systemProperty 'java.awt.headless', 'true'
+    workingDir = layout.buildDirectory.get().asFile
+}
+
+// Compare loader setup in separate JVMs without launching a game window.
+['Baseline', 'WithMod'].each { variant ->
+    tasks.register("timeStartup${variant}", JavaExec) {
+        dependsOn testClasses
+        def artifact = variant == 'WithMod' ? files(tasks.jar.archiveFile) : files()
+        classpath = artifact + (sourceSets.test.runtimeClasspath - sourceSets.main.output)
+        mainClass = 'local.loranatransmit.LoranaTransmitStartupCheck'
+        systemProperty 'fabric.development', 'true'
+        systemProperty 'java.awt.headless', 'true'
+        workingDir = layout.buildDirectory.get().asFile
+    }
+}
+
+// Supply the selected OneConfig runtime and its dependencies as a path list.
+// Keep the compile-time API off this classpath so older versions are tested as shipped.
+tasks.register('checkOneConfigHud', JavaExec) {
+    dependsOn jar, testClasses
+    def runtime = providers.gradleProperty('oneConfigRuntime').getOrElse('')
+    def entries = runtime.tokenize(File.pathSeparator).collect { file(it) }
+    classpath = files(entries.collect { it.isDirectory() ? fileTree(it) { include '*.jar' } : it }) +
+        files(tasks.jar.archiveFile) + (sourceSets.test.runtimeClasspath - sourceSets.main.output)
+    mainClass = 'local.loranatransmit.LoranaTransmitHudCheck'
+    systemProperty 'java.awt.headless', 'true'
+    workingDir = layout.buildDirectory.get().asFile
+}

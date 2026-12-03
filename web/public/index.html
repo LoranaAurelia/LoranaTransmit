@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#100e18" />
+    <title>桃枝线路台 · LoranaTransmit</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header class="top shell">
+      <div class="brand"><span class="star" aria-hidden="true">✳</span>桃枝线路台</div>
+      <span class="by">AirisuTek · 鸢尾兰终端</span>
+      <nav>
+        <a
+          class="repo"
+          href="https://github.com/LoranaAurelia/LoranaTransmit"
+          target="_blank"
+          rel="noopener noreferrer"
+          >GitHub ↗</a
+        >
+        <a class="download" href="/download/mod">↓ 下载 Mod</a>
+        <button id="share">分享小抄</button><button id="guide">使用说明</button
+        ><button id="theme" class="square" aria-label="切换明暗主题">☼</button>
+      </nav>
+    </header>
+    <main class="shell layout">
+      <section class="terminal">
+        <div class="bar">
+          <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span
+          ><span>guest@airisutek <b>~/loranatransmit</b></span
+          ><span class="barEnd">MINECRAFT / JAVA</span>
+        </div>
+        <div class="hero">
+          <canvas id="sky" aria-hidden="true"></canvas>
+          <div class="intro">
+            <div class="eyebrow">XUETAO &nbsp; / &nbsp; NETWORK OBSERVATORY</div>
+            <h1 id="word" aria-label="LoranaTransmit">
+              <canvas id="lorana" aria-hidden="true"></canvas
+              ><canvas id="transmit" aria-hidden="true"></canvas>
+            </h1>
+            <p class="heroCaption">Minecraft 线路观测台</p>
+          </div>
+        </div>
+        <div class="categories" id="categories" aria-label="游戏服分类"></div>
+        <div class="tools">
+          <h2>线路列表 <span id="count"></span></h2>
+          <div class="filters">
+            <label class="search"
+              ><span aria-hidden="true"></span
+              ><input id="query" type="search" aria-label="搜索线路" placeholder="搜索地区或地址"
+            /></label>
+            <select id="env" aria-label="适用环境">
+              <option value="">全部环境</option>
+            </select>
+            <select id="health" aria-label="健康状态">
+              <option value="">全部状态</option>
+              <option value="usable">可用</option>
+              <option value="ready">健康</option>
+              <option value="degraded">降级</option>
+              <option value="down">不可用</option>
+              <option value="unknown">待确认</option>
+            </select>
+          </div>
+        </div>
+        <div id="carriers" class="carriers" aria-label="按运营商选线"></div>
+        <div id="list" aria-live="polite"></div>
+        <div class="bottom">
+          <span>LORANA TRANSMIT</span><span id="stamp">正在读取线路</span
+          ><button id="refresh">↻ 刷新</button>
+        </div>
+      </section>
+      <aside>
+        <section class="panel overview">
+          <div class="label"><span>NETWORK / 全网概览</span><span id="feed"></span></div>
+          <div class="meters">
+            <div><strong id="online">—</strong><small>可用节点</small></div>
+            <div><strong id="players">—</strong><small>在线玩家</small></div>
+          </div>
+          <div id="summary"></div>
+        </section>
+        <section class="panel modPanel">
+          <div class="label">CLIENT / 客户端</div>
+          <h3>LoranaTransmit</h3>
+          <p>Fabric 26.1 · 26.2 · 26.3</p>
+          <p>原版可以直接加入。安装通用 Mod 和 Fabric API 后，使用同一地址自动选路。</p>
+          <a href="/download/mod" class="download">↓ 下载通用 JAR</a>
+          <a
+            class="release"
+            href="https://github.com/LoranaAurelia/LoranaTransmit/releases/latest"
+            target="_blank"
+            rel="noopener noreferrer"
+            >版本说明与校验 ↗</a
+          >
+          <details id="checksum" hidden>
+            <summary>SHA-256</summary>
+            <code id="digest"></code>
+          </details>
+        </section>
+        <section class="panel inspect" id="inspect" tabindex="-1"></section>
+        <section class="panel note">
+          <div class="label">✧ &nbsp; 雪桃的线路笔记</div>
+          <p>晚高峰记得多试两条线。延迟差几毫秒时，优先选不容易卡顿的那条。</p>
+          <button id="support">♡ &nbsp; 支持线路维护</button>
+        </section>
+      </aside>
+    </main>
+    <footer class="shell">
+      <span>桃枝线路台 / AirisuTek</span><span>仅供公会伙伴使用，请勿整页转发。</span>
+    </footer>
+    <dialog id="modal">
+      <form method="dialog"><button class="square" aria-label="关闭">×</button></form>
+      <div id="content"></div>
+    </dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>

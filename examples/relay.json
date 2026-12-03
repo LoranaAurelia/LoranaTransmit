@@ -1,0 +1,60 @@
+{
+  "name": "LoranaTransmit_日本",
+  "listen": "0.0.0.0:31042",
+  "cert": "server.pem",
+  "key": "server.key",
+  "monitor_key": "REPLACE",
+  "max_players": 1002,
+  "listen_budget": {
+    "send_kbps": 90000,
+    "receive_kbps": 90000,
+    "peer_send_kbps": 8000,
+    "peer_receive_kbps": 1000,
+    "burst_kib": 256,
+    "window_kib": 256,
+    "rate_guided": false
+  },
+  "exit": {
+    "address": "chicago.xuetao.host:31042",
+    "name": "chicago.xuetao.host",
+    "cert": "exit-public.pem",
+    "key": "REPLACE",
+    "budget": {
+      "bulk_kib": 16,
+      "send_kbps": 90000,
+      "receive_kbps": 90000,
+      "burst_kib": 512,
+      "window_kib": 1024,
+      "rate_guided": false
+    }
+  },
+  "motd": {
+    "version": "LoranaTransmit",
+    "show_names": true,
+    "show_player_latency": false,
+    "sample_header": [
+      "日本 · 移动优化 · Lumen / IIJ",
+      "更多线路  hyp-magic.xuetao.host",
+      "本中转在线玩家"
+    ],
+    "sample_footer": [],
+    "sample_limit": 12,
+    "summary": "日本入口，经 Lumen / IIJ 前往芝加哥。移动用户可优先尝试，晚高峰请结合近一小时波动选线。",
+    "environments": [
+      "移动"
+    ],
+    "markup": "<gradient colors=\"#ffadd8,#bfabff,#83e9df\"><b>Lorana Transmit</b></gradient> - <color=#ffcf80>Hypixel</color> · 日本<br><color=#88e6d1>移动优化</color> · Lumen/IIJ · 落地 <color=#ffcf80>{exit}</color>",
+    "offline_markup": "<b>Lorana Transmit</b> - Hypixel · 日本<br><color=#ffae83>线路暂不可用</color> · hyp-magic.xuetao.host"
+  },
+  "report": {
+    "id": "jp4",
+    "address": "hyp-magic.xuetao.host:31043",
+    "server_name": "status.lt.internal",
+    "ca": "status-public.pem",
+    "key": "REPLACE",
+    "join": "jp.example.org:31042",
+    "category": "Hypixel",
+    "region": "日本",
+    "route": "Lumen/IIJ"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "LoranaTransmit_芝加哥",
+  "listen": "0.0.0.0:31042",
+  "max_players": 1002,
+  "cert": "server.pem",
+  "key": "server.key",
+  "monitor_key": "REPLACE",
+  "access_log": {
+    "enabled": true,
+    "max_bytes": 16777216
+  },
+  "node_keys": {
+    "LoranaTransmit_日本": "REPLACE"
+  },
+  "listen_budget": {
+    "send_kbps": 90000,
+    "receive_kbps": 90000,
+    "peer_send_kbps": 0,
+    "peer_receive_kbps": 0,
+    "burst_kib": 512,
+    "window_kib": 1024,
+    "rate_guided": false
+  },
+  "target": {
+    "host": "mc.hypixel.net",
+    "port": 25565,
+    "srv": false,
+    "virtual_host": "mc.hypixel.net"
+  }
+}

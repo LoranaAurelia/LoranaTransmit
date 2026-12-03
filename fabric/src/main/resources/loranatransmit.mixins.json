@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "local.loranatransmit.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "LoranaTransmitConnectMixin",
+    "LoranaTransmitPingMixin",
+    "LoranaTransmitBadgeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

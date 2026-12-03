@@ -1,0 +1,12 @@
+/target/
+/deployment/
+/private/
+/dist/
+**/__pycache__/
+*.key
+*.pem
+*.sqlite*
+**/keys.toml
+**/client.properties
+**/loranatransmit-access.jsonl*
+.env
